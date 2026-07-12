@@ -3,7 +3,7 @@ export const TOKEN = {
   ticker: "XAVE",
   tagline: "JUST A MEME. MADE TO SEND.",
   sub: "A meme. A dream. A coin for degens. Simple as that.",
-  contractAddress: "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", // placeholder — replace on deploy
+  contractAddress: "H82nh8DqMVsqHQNgkXqUHFTZxsVQM7b2BefpEGRBpump",
   pumpfunUrl: "https://pump.fun",
   raydiumUrl: "https://raydium.io",
   dexscreenerUrl: "https://dexscreener.com",
