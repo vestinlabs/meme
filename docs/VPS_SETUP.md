@@ -15,6 +15,7 @@
 | certbot timer | n/a | systemd timer (auto-renews every 90d) |
 | ufw | n/a | active (22/80/443 only) |
 | swap | n/a | 2 GB file at `/swapfile`, swappiness=10 |
+| pm2-logrotate | n/a | auto-rotates PM2 logs (max 10MB, keep 30, gzip, daily) |
 
 ## File layout on VPS
 ```
@@ -67,9 +68,19 @@ ssh ... 'sudo certbot renew --dry-run'
 - Persisted in `/etc/fstab` (survives reboot)
 - Swappiness tuned to 10 via `/etc/sysctl.d/99-swappiness.conf` (prefer RAM, swap only under pressure)
 
+## Log rotation (pm2-logrotate)
+- Module: pm2-logrotate 3.0.0
+- Trigger: rotate when log exceeds 10MB, OR daily at 00:00 UTC, whichever comes first
+- Retention: 30 archives, gzipped (`out.log.1.gz`, `out.log.2.gz`, ...)
+- Date format: `YYYY-MM-DD`
+- Worker check interval: 30s
+- Storage: PM2 internal `/home/ubuntu/.pm2/logs/`
+- Inspect: `pm2 conf pm2-logrotate` to view all settings
+- Adjust: `pm2 set pm2-logrotate:max_size 20M` (or any other key)
+
 ## TODO before scaling
 1. ~~Add swap file (e.g. 2 GB)~~ ✅ done
-2. PM2 logrotate: `pm2 install pm2-logrotate`
+2. ~~PM2 logrotate~~ ✅ done
 3. Add uptime monitor (UptimeRobot / healthchecks.io)
 4. Setup GitHub Action for auto-deploy on push to main
 5. Consider Cloudflare proxy on @ / www with DNS-01 certbot for DDoS protection
