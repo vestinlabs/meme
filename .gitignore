@@ -1,0 +1,31 @@
+node_modules
+.next
+.turbo
+dist
+out
+.env
+.env.local
+*.log
+.DS_Store
+.vscode
+.idea
+
+# Source assets — kept locally for reference, not in git
+/token.glb
+/token-original.glb
+/token-original.png
+/BANNER.png
+/landingpage.png
+/logo.png
+/nav-hero.png
+/apps/web/.archive/
+/apps/web/public/assets/*.png
+/apps/web/public/hero-bg.png
+/apps/web/public/logo.png
+/apps/web/public/logo-square.png
+/apps/web/tsconfig.tsbuildinfo
+/apps/web/.next/
+/public/assets/
+
+# Logs
+*.log

@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@source "../**/*.{ts,tsx,js,jsx,mdx}";
+@source "../../packages/**/*.{ts,tsx}";
+
+@theme {
+  --color-bg: #040c08;
+  --color-bg-2: #06100a;
+  --color-surface: #07150c;
+  --color-accent: #a4ff66;
+  --color-accent-2: #22c55e;
+  --color-accent-soft: #d8ff9c;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: var(--font-display, var(--font-inter)), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  --shadow-glow: 0 0 26px rgba(120, 255, 80, 0.45);
+  --radius-card: 1rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(70% 50% at 50% -10%, rgba(120, 255, 80, 0.12) 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(60% 40% at 100% 0%, rgba(34, 197, 94, 0.08) 0%, rgba(0, 0, 0, 0) 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(164, 255, 102, 0.4);
+  color: #0b1a0d;
+}
+
+/* Focus ring default */
+:focus-visible {
+  outline: none;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #040c08;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#a4ff66, #22c55e);
+  border-radius: 8px;
+}
