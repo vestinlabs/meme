@@ -1,0 +1,75 @@
+# VPS Deployment Notes
+
+## Server
+- IP: `3.108.44.208`
+- OS: Ubuntu 24.04.4 LTS (AWS EC2)
+- SSH: `ssh -i /home/cryptobloxq/Downloads/aws2.pem ubuntu@3.108.44.208`
+- Sudo: `ubuntu` user, `NOPASSWD:ALL` via cloud-init
+- Domain: `xarvea.xyz` (Cloudflare-managed DNS)
+
+## Services running
+| Service | Port | Manager |
+|---|---|---|
+| Next.js (xarvea-web) | 127.0.0.1:3000 | PM2 (`xarvea-web` in `/tmp/xarvea-ecosystem.cjs`) |
+| nginx | 80 + 443 | systemd |
+| certbot timer | n/a | systemd timer (auto-renews every 90d) |
+| ufw | n/a | active (22/80/443 only) |
+| swap | n/a | 2 GB file at `/swapfile`, swappiness=10 |
+
+## File layout on VPS
+```
+/var/www/xarvea/                  # git clone root
+  apps/web/                       # Next.js app
+  apps/web/.next/                 # build output
+  packages/shared/                # shared token constants
+
+/usr/local/bin/xarvea-start.sh    # shell wrapper, called by PM2
+/etc/nginx/sites-enabled/xarvea   # nginx vhost (HTTPS via certbot)
+/etc/letsencrypt/live/xarvea.xyz/ # LE cert
+/var/log/xarvea/                  # app logs (PM2 output)
+/home/ubuntu/.pm2/                # PM2 state + dump.pm2
+```
+
+## Cloudflare DNS
+| Type | Name | Content | Proxy |
+|---|---|---|---|
+| A | @ | 3.108.44.208 | **off** (needed for LE HTTP-01) |
+| A | www | 3.108.44.208 | **off** |
+| A | api | 3.108.44.208 | on (orange cloud) |
+| A | abc | 43.159.58.156 | on |
+
+**Proxy OFF on @ and www** because Let's Encrypt HTTP-01 challenge can't pass through Cloudflare proxy. If proxy is desired later, switch cert to DNS-01 challenge with Cloudflare DNS plugin.
+
+## Common ops
+
+```bash
+# Deploy new commit
+ssh -i /home/cryptobloxq/Downloads/aws2.pem ubuntu@3.108.44.208 \
+  'cd /var/www/xarvea && git pull && cd apps/web && pnpm build && pm2 restart xarvea-web'
+
+# Check app logs
+ssh ... 'pm2 logs xarvea-web --lines 100'
+
+# Check nginx
+ssh ... 'sudo nginx -t && sudo systemctl reload nginx'
+
+# Renew cert manually
+ssh ... 'sudo certbot renew --dry-run'
+```
+
+## Known constraints
+- 1.9 GB RAM + 2 GB swap — single Next.js instance, swappiness=10
+- No logrotate wired yet (PM2 logs grow unbounded)
+- No monitoring (e.g. uptime check via external cron)
+
+## Swap details
+- File: `/swapfile` (2 GB, 600 perms)
+- Persisted in `/etc/fstab` (survives reboot)
+- Swappiness tuned to 10 via `/etc/sysctl.d/99-swappiness.conf` (prefer RAM, swap only under pressure)
+
+## TODO before scaling
+1. ~~Add swap file (e.g. 2 GB)~~ ✅ done
+2. PM2 logrotate: `pm2 install pm2-logrotate`
+3. Add uptime monitor (UptimeRobot / healthchecks.io)
+4. Setup GitHub Action for auto-deploy on push to main
+5. Consider Cloudflare proxy on @ / www with DNS-01 certbot for DDoS protection
