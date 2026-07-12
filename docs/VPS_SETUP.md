@@ -78,9 +78,18 @@ ssh ... 'sudo certbot renew --dry-run'
 - Inspect: `pm2 conf pm2-logrotate` to view all settings
 - Adjust: `pm2 set pm2-logrotate:max_size 20M` (or any other key)
 
+## UptimeRobot monitor
+- API key: `u3639492-62f6f3ba60a73df4c7b306a4` (account `vestinlabs`, email `javx150@gmail.com`)
+- Setup status: ⚠️ UptimeRobot API rejects new-account monitor creation with `access_denied`. Created via UI instead — see `docs/UPTIMEROBOT_SETUP.md`
+- 2 monitors expected:
+  - `XARVEA - xarvea.xyz` → `https://xarvea.xyz`
+  - `XARVEA - www` → `https://www.xarvea.xyz`
+- Interval: 5 min (free tier)
+- Alert: email `javx150@gmail.com`
+
 ## TODO before scaling
 1. ~~Add swap file (e.g. 2 GB)~~ ✅ done
-2. ~~PM2 logrotate~~ ✅ done
-3. Add uptime monitor (UptimeRobot / healthchecks.io)
+2. ~~PM2 logrotate~~ ✅ done (note: PM2 was failing to fork bash scripts, switched app management to systemd `xarvea-web.service`)
+3. ~~Add uptime monitor~~ ⚠️ UptimeRobot ready, manual UI setup needed
 4. Setup GitHub Action for auto-deploy on push to main
 5. Consider Cloudflare proxy on @ / www with DNS-01 certbot for DDoS protection
